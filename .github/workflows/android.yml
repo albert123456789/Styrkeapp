@@ -27,16 +27,21 @@ jobs:
       - name: Skapa Capacitor- och Android-projekt
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init Styrkeapp se.rickard.styrkeapp --web-dir www
           npx cap add android
           npx cap sync android
 
       - name: Bygg debug-APK
         run: |
+          java -version
+          echo "JAVA_HOME=$JAVA_HOME"
+          npx cap --version
+          sed -i 's/VERSION_21/VERSION_17/g' node_modules/@capacitor/android/capacitor/build.gradle || true
+          sed -i 's/VERSION_21/VERSION_17/g' android/app/build.gradle || true
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon -Dorg.gradle.java.home="$JAVA_HOME"
 
       - name: Ladda upp APK
         uses: actions/upload-artifact@v4
