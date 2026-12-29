@@ -18,7 +18,7 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Sätt upp Java 21
+      - name: Sätt upp Java 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
