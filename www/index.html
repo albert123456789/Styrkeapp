@@ -1,0 +1,1912 @@
+!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PPL Periodisering</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #141b27;
+      --surface-2: #1b2434;
+      --border: #2a364c;
+      --text: #f3f6fb;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-dark: #16a34a;
+      --accent-soft: rgba(34, 197, 94, 0.14);
+      --blue: #38bdf8;
+      --blue-soft: rgba(56, 189, 248, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --radius: 16px;
+      --radius-sm: 11px;    
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 108px;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 15, 23, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    .brand span {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .btn-cycle {
+      background: var(--blue-soft);
+      color: var(--blue);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-cycle:active {
+      transform: scale(0.97);
+    }
+
+    /* Week Selector */
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .week-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 4px;
+      cursor: pointer;
+      text-align: center;
+      color: var(--muted);
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .week-btn strong {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .week-btn small {
+      display: block;
+      font-size: 0.65rem;
+      opacity: 0.85;
+    }
+
+    .week-btn.active-w1 { background: var(--blue-soft); border-color: var(--blue); color: #bae6fd; }
+    .week-btn.active-w2 { background: var(--accent-soft); border-color: var(--accent); color: #bbf7d0; }
+    .week-btn.active-w3 { background: var(--amber-soft); border-color: var(--amber); color: #fde68a; }
+    .week-btn.active-w4 { background: var(--purple-soft); border-color: var(--purple); color: #ddd6fe; }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 8px 4px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: #f8fafc;
+      color: #0b0f17;
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Banner */
+    .banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .banner-w1 { background: var(--blue-soft); border-color: rgba(56, 189, 248, 0.35); }
+    .banner-w2 { background: var(--accent-soft); border-color: rgba(34, 197, 94, 0.35); }
+    .banner-w3 { background: var(--amber-soft); border-color: rgba(245, 158, 11, 0.35); }
+    .banner-w4 { background: var(--purple-soft); border-color: rgba(167, 139, 250, 0.35); }
+
+    .banner h2 {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 800;
+    }
+
+    .banner p {
+      margin: 3px 0 0;
+      font-size: 0.74rem;
+      color: #e2e8f0;
+    }
+
+    .last-trained-badge {
+      background: rgba(11, 15, 23, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .last-trained-badge small {
+      display: block;
+      font-size: 0.64rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .last-trained-badge strong {
+      font-size: 0.78rem;
+      color: var(--text);
+    }
+
+    /* Exercise Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .ex-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .ex-title {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 800;
+    }
+
+    .badge {
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-bas {
+      background: var(--amber-soft);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .badge-iso {
+      background: var(--blue-soft);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .ex-meta {
+      margin-top: 4px;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .ex-meta b { color: var(--text); }
+
+    .e1rm-pill {
+      display: inline-block;
+      margin-left: 6px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .btn-icon-del {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 1rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-icon-del:hover, .btn-icon-del:active {
+      background: var(--danger-soft);
+      color: #fca5a5;
+    }
+
+    /* Weight Row */
+    .weight-row {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .weight-row-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .weight-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 1.15rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-btn:active { transform: scale(0.94); }
+
+    .weight-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .weight-input {
+      width: 78px;
+      height: 36px;
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding-right: 18px;
+    }
+
+    .weight-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .unit-kg {
+      position: absolute;
+      right: 7px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    /* Sets Table */
+    .set-header, .set-row {
+      display: grid;
+      grid-template-columns: 28px 1fr 1fr 56px 52px;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .set-header {
+      font-size: 0.64rem;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      text-align: center;
+      padding: 0 2px;
+    }
+
+    .set-num {
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .set-input {
+      width: 100%;
+      height: 38px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      text-align: center;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .set-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .check-btn {
+      width: 100%;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .check-btn.done {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #052e16;
+    }
+
+    .set-row.is-done .set-num { color: var(--accent); }
+    .set-row.is-done .set-input { border-color: rgba(34, 197, 94, 0.45); }
+
+    /* Week overview strip */
+    .week-strip {
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      font-size: 0.68rem;
+      color: var(--muted);
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .week-strip .curr {
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    /* Primary / Secondary buttons */
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #052e16;
+      border: none;
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(34, 197, 94, 0.22);
+    }
+
+    .btn-primary:active { transform: scale(0.985); }
+
+    .btn-dashed {
+      width: 100%;
+      background: transparent;
+      color: var(--text);
+      border: 1px dashed #475569;
+      border-radius: var(--radius);
+      padding: 13px 16px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-dashed:active { background: var(--surface); }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    @media (min-width: 520px) {
+      .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+
+    .stat-card small {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-card strong {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .split-last-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .split-last-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      text-align: center;
+    }
+
+    .split-last-card small {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .split-last-card strong {
+      display: block;
+      margin-top: 3px;
+      font-size: 0.8rem;
+      color: var(--text);
+    }
+
+    .select-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.76rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .pos { color: var(--accent); font-weight: 700; }
+    .neg { color: #f87171; font-weight: 700; }
+
+    .history-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .backup-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Sticky Timer */
+    .timer-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      padding: 8px 12px 10px;
+      background: rgba(11, 15, 23, 0.94);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+    }
+
+    .timer-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    @keyframes pulseDone {
+      0%, 100% { border-color: var(--accent); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+      50% { border-color: #86efac; box-shadow: 0 0 18px 4px rgba(34, 197, 94, 0.45); }
+    }
+
+    .timer-inner.finished {
+      animation: pulseDone 1s ease-in-out infinite;
+    }
+
+    .timer-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .timer-display {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.35rem;
+      font-weight: 800;
+      min-width: 64px;
+      text-align: center;
+    }
+
+    .timer-presets {
+      display: flex;
+      gap: 4px;
+    }
+
+    .preset-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 6px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .preset-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #86efac;
+    }
+
+    .timer-action {
+      border: none;
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .timer-start {
+      background: var(--accent);
+      color: #052e16;
+    }
+
+    .timer-reset {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.76);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal h3 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .modal p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .field input, .field select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      z-index: 80;
+      background: var(--accent);
+      color: #052e16;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 10px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.error {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .empty-box {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <h1><span class="dot" id="headerDot"></span>PPL Periodisering</h1>
+          <span id="cycleSubtitle">Cykel 1 • 4-veckors WUP</span>
+        </div>
+        <button class="btn-cycle" id="btnNextCycle" type="button">Starta nästa cykel →</button>
+      </div>
+
+      <!-- Veckoväljare -->
+      <div class="week-grid" id="weekSelector">
+        <button class="week-btn" data-week="1" type="button"><strong>V.1</strong><small>Volym</small></button>
+        <button class="week-btn" data-week="2" type="button"><strong>V.2</strong><small>Kombinerat</small></button>
+        <button class="week-btn" data-week="3" type="button"><strong>V.3</strong><small>Styrka</small></button>
+        <button class="week-btn" data-week="4" type="button"><strong>V.4</strong><small>Deload</small></button>
+      </div>
+
+      <!-- Flikar -->
+      <nav class="tabs" id="tabNav">
+        <button class="tab-btn" data-tab="Push" type="button">Push</button>
+        <button class="tab-btn" data-tab="Pull" type="button">Pull</button>
+        <button class="tab-btn" data-tab="Legs" type="button">Legs</button>
+        <button class="tab-btn" data-tab="Statistik" type="button">Statistik</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="container">
+    <!-- Träningsvy -->
+    <section id="workoutView" style="display:flex; flex-direction:column; gap:12px;">
+      <div class="banner" id="weekBanner">
+        <div>
+          <h2 id="passTitle">Push-pass</h2>
+          <p id="weekDesc">Vecka 2: Kombinerat • RIR 1–2</p>
+        </div>
+        <div class="last-trained-badge">
+          <small>Senast tränat</small>
+          <strong id="passLastTrained">Inte loggat ännu</strong>
+        </div>
+      </div>
+
+      <div id="exerciseList" style="display:flex; flex-direction:column; gap:12px;"></div>
+
+      <button class="btn-dashed" id="btnOpenAddExercise" type="button">+ Lägg till ny övning</button>
+      <button class="btn-primary" id="btnSaveWorkout" type="button">Spara &amp; avsluta pass</button>
+    </section>
+
+    <!-- Statistik & Historik -->
+    <section id="statsView" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+      <!-- Träningsfrekvens -->
+      <div class="stats-grid">
+        <div class="stat-card"><small>Denna vecka</small><strong id="statWeek">0</strong></div>
+        <div class="stat-card"><small>Denna månad</small><strong id="statMonth">0</strong></div>
+        <div class="stat-card"><small>I år</small><strong id="statYear">0</strong></div>
+        <div class="stat-card"><small>Snitt pass/vecka</small><strong id="statAvgWeek">0.0</strong></div>
+      </div>
+
+      <!-- Senast tränat översikt -->
+      <div class="split-last-grid">
+        <div class="split-last-card"><small>Push</small><strong id="lastPush">Inte loggat</strong></div>
+        <div class="split-last-card"><small>Pull</small><strong id="lastPull">Inte loggat</strong></div>
+        <div class="split-last-card"><small>Legs</small><strong id="lastLegs">Inte loggat</strong></div>
+      </div>
+
+      <!-- Progressionstabell per övning -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <h3 class="ex-title">Progressionstabell (e1RM)</h3>
+          <span style="font-size:0.68rem; color:var(--muted);">Epley-formel</span>
+        </div>
+        <select id="progExerciseSelect" class="select-input"></select>
+        <div id="progTableContainer" class="table-wrap"></div>
+      </div>
+
+      <!-- JSON Backup -->
+      <div class="card">
+        <h3 class="ex-title">Backup &amp; data</h3>
+        <p style="margin:0; font-size:0.76rem; color:var(--muted);">Exportera en JSON-fil så du alltid kan återställa dina ökningar och din historik.</p>
+        <div class="backup-row">
+          <button class="btn-secondary" id="btnExportJson" type="button">Exportera backup (JSON)</button>
+          <label class="btn-secondary" style="display:inline-flex; align-items:center; cursor:pointer;">
+            Importera backup (JSON)
+            <input type="file" id="inputImportJson" accept=".json,application/json" style="display:none;" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Historiklista -->
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+        <h3 class="ex-title">Historik</h3>
+        <span id="historyCount" style="font-size:0.74rem; color:var(--muted);">0 pass</span>
+      </div>
+      <div id="historyList" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </section>
+  </main>
+
+  <!-- Sticky Vilotimer -->
+  <footer class="timer-bar">
+    <div class="timer-inner" id="timerInner">
+      <div class="timer-left">
+        <div class="timer-display" id="timerDisplay">01:30</div>
+        <button class="timer-action timer-start" id="btnTimerToggle" type="button">Start</button>
+        <button class="timer-action timer-reset" id="btnTimerReset" type="button">Nollställ</button>
+      </div>
+      <div class="timer-presets" id="timerPresets">
+        <button class="preset-btn" data-sec="60" type="button">60s</button>
+        <button class="preset-btn active" data-sec="90" type="button">90s</button>
+        <button class="preset-btn" data-sec="120" type="button">120s</button>
+        <button class="preset-btn" data-sec="180" type="button">180s</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal: Lägg till ny övning -->
+  <div class="modal-backdrop hidden" id="addModal">
+    <div class="modal">
+      <h3>Lägg till ny övning</h3>
+      <form id="addExerciseForm" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="field">
+          <label for="newName">Övningsnamn</label>
+          <input id="newName" type="text" required placeholder="t.ex. Kabel-crunch" />
+        </div>
+        <div class="field-row" style="grid-template-columns: 1fr 1fr;">
+          <div class="field">
+            <label for="newSplit">Pass</label>
+            <select id="newSplit">
+              <option value="Push">Push</option>
+              <option value="Pull">Pull</option>
+              <option value="Legs">Legs</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="newType">Typ</label>
+            <select id="newType">
+              <option value="bas">Bas</option>
+              <option value="isolation">Isolation</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="newWeight">Basvikt (kg)</label>
+            <input id="newWeight" type="number" step="any" min="0" required placeholder="20" />
+          </div>
+          <div class="field">
+            <label for="newReps">Reps</label>
+            <input id="newReps" type="number" min="1" max="50" value="10" required />
+          </div>
+          <div class="field">
+            <label for="newSets">Set</label>
+            <input id="newSets" type="number" min="1" max="10" value="3" required />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-secondary" type="button" id="btnCancelAdd">Avbryt</button>
+          <button class="timer-action timer-start" type="submit" style="padding:10px 14px;">Spara övning</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Starta nästa cykel -->
+  <div class="modal-backdrop hidden" id="cycleModal">
+    <div class="modal">
+      <h3>Starta nästa cykel</h3>
+      <p>Välj hur mycket du vill höja basvikterna (Vecka 2) inför nästa 4-veckorscykel. Appen byter därefter automatiskt till Vecka 1 (Volym).</p>
+      <div class="field">
+        <label for="cycleIncSelect">Höjning av basvikt</label>
+        <select id="cycleIncSelect">
+          <option value="pct2.5">+2,5 % på alla övningar</option>
+          <option value="kg1">+1 kg på alla övningar</option>
+          <option value="kg2">+2 kg på alla övningar</option>
+          <option value="kg2.5">+2,5 kg på alla övningar</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" type="button" id="btnCancelCycle">Avbryt</button>
+        <button class="timer-action timer-start" type="button" id="btnConfirmCycle" style="padding:10px 14px;">Starta V.1</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Bekräftelse -->
+  <div class="modal-backdrop hidden" id="confirmModal">
+    <div class="modal">
+      <h3 id="confirmTitle">Bekräfta</h3>
+      <p id="confirmMessage"></p>
+      <div class="modal-actions">
+        <button class="btn-secondary" type="button" id="btnConfirmCancel">Avbryt</button>
+        <button class="btn-danger" type="button" id="btnConfirmOk" style="padding:9px 14px;">Ta bort</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Sparat!</div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'ppl_periodisering_v1';
+
+      // EXAKT de 18 övningarna
+      const DEFAULT_EXERCISES = {
+        Push: [
+          { id: 'push_1', name: 'Bröstpress i maskin', type: 'bas', baseWeight: 60, baseReps: 10, baseSets: 3 },
+          { id: 'push_2', name: 'Flyes i maskin', type: 'isolation', baseWeight: 25, baseReps: 10, baseSets: 3 },
+          { id: 'push_3', name: 'Axelpress hantlar', type: 'bas', baseWeight: 10, baseReps: 10, baseSets: 3 },
+          { id: 'push_4', name: 'Lateral raise', type: 'isolation', baseWeight: 6, baseReps: 8, baseSets: 3 },
+          { id: 'push_5', name: 'Triceps kabel stång', type: 'isolation', baseWeight: 55, baseReps: 10, baseSets: 3 },
+          { id: 'push_6', name: 'Rotatorkuff utåtrotation', type: 'isolation', baseWeight: 5, baseReps: 10, baseSets: 3 },
+        ],
+        Pull: [
+          { id: 'pull_1', name: 'Latsdrag i kabelmaskin', type: 'bas', baseWeight: 60, baseReps: 10, baseSets: 3 },
+          { id: 'pull_2', name: 'Kabelrodd', type: 'bas', baseWeight: 50, baseReps: 10, baseSets: 3 },
+          { id: 'pull_3', name: 'Hantelrodd / enarmsrodd', type: 'bas', baseWeight: 22.5, baseReps: 8, baseSets: 3 },
+          { id: 'pull_4', name: 'Omvända flyes i maskin', type: 'isolation', baseWeight: 30, baseReps: 10, baseSets: 3 },
+          { id: 'pull_5', name: 'Y-lyft', type: 'isolation', baseWeight: 8, baseReps: 8, baseSets: 3 },
+          { id: 'pull_6', name: 'Bicepscurl med stång i dragapparat', type: 'isolation', baseWeight: 45, baseReps: 8, baseSets: 3 },
+          { id: 'pull_7', name: 'Bicepscurl i maskin', type: 'isolation', baseWeight: 17.5, baseReps: 10, baseSets: 3 },
+        ],
+        Legs: [
+          { id: 'legs_1', name: 'Marklyft', type: 'bas', baseWeight: 85, baseReps: 8, baseSets: 3 },
+          { id: 'legs_2', name: 'Bulgariska utfall', type: 'bas', baseWeight: 8, baseReps: 8, baseSets: 3 },
+          { id: 'legs_3', name: 'Benspark i maskin', type: 'isolation', baseWeight: 40, baseReps: 10, baseSets: 3 },
+          { id: 'legs_4', name: 'Sittande bencurl', type: 'isolation', baseWeight: 50, baseReps: 8, baseSets: 3 },
+          { id: 'legs_5', name: 'Sittande vadpress', type: 'isolation', baseWeight: 30, baseReps: 10, baseSets: 3 },
+        ]
+      };
+
+      const WEEK_CFG = {
+        1: {
+          name: 'Volym/Hypertrofi',
+          desc: 'Vecka 1: Volym/Hypertrofi • Bas 3×10–12 • Iso 3×12–15 • RIR 2',
+          dot: '#38bdf8',
+          banner: 'banner-w1',
+          activeClass: 'active-w1',
+          factor: () => 0.90,
+          sets: () => 3,
+          repsLabel: (t) => (t === 'bas' ? '10–12' : '12–15'),
+          defaultReps: (t) => (t === 'bas' ? 11 : 13),
+          rir: '2'
+        },
+        2: {
+          name: 'Kombinerat',
+          desc: 'Vecka 2: Kombinerat (Basvikt) • Bas 3–4×8–10 • Iso 3×10–12 • RIR 1–2',
+          dot: '#22c55e',
+          banner: 'banner-w2',
+          activeClass: 'active-w2',
+          factor: () => 1.00,
+          sets: () => 3,
+          repsLabel: (t) => (t === 'bas' ? '8–10' : '10–12'),
+          defaultReps: (ex) => ex.baseReps || (ex.type === 'bas' ? 9 : 10),
+          rir: '1–2'
+        },
+        3: {
+          name: 'Styrka',
+          desc: 'Vecka 3: Styrka • Bas 3–4×5–6 (~110%) • Iso 3×10–12 (~104%) • RIR 1–2',
+          dot: '#f59e0b',
+          banner: 'banner-w3',
+          activeClass: 'active-w3',
+          factor: (t) => (t === 'bas' ? 1.10 : 1.04),
+          sets: (t) => (t === 'bas' ? 4 : 3),
+          repsLabel: (t) => (t === 'bas' ? '5–6' : '10–12'),
+          defaultReps: (t) => (t === 'bas' ? 6 : 10),
+          rir: '1–2'
+        },
+        4: {
+          name: 'Deload',
+          desc: 'Vecka 4: Deload • Bas 2×8–10 • Iso 2×10–12 (~65%) • RIR 4–5',
+          dot: '#a78bfa',
+          banner: 'banner-w4',
+          activeClass: 'active-w4',
+          factor: () => 0.65,
+          sets: () => 2,
+          repsLabel: (t) => (t === 'bas' ? '8–10' : '10–12'),
+          defaultReps: (t) => (t === 'bas' ? 9 : 10),
+          rir: '4–5'
+        }
+      };
+
+      let state = {
+        cycle: 1,
+        week: 2,
+        tab: 'Push',
+        exercises: JSON.parse(JSON.stringify(DEFAULT_EXERCISES)),
+        drafts: {}, // drafts[week][exId] = [{weight, reps, rir, done}]
+        history: [], // [{id, date, pass, week, cycle, totalVolume, exercises: [{id, name, sets:[{weight,reps,rir}], bestSet:{weight,reps}, volume, e1rm}]}]
+        selectedProgEx: 'legs_1'
+      };
+
+      // Timer state
+      let timerDuration = 90;
+      let timerRemaining = 90;
+      let timerInterval = null;
+      let timerRunning = false;
+
+      // ---------- Storage & Helpers ----------
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            state.cycle = parsed.cycle || 1;
+            state.week = parsed.week || 2;
+            state.tab = parsed.tab || 'Push';
+            state.exercises = parsed.exercises || JSON.parse(JSON.stringify(DEFAULT_EXERCISES));
+            state.drafts = parsed.drafts || {};
+            state.history = Array.isArray(parsed.history) ? parsed.history : [];
+            state.selectedProgEx = parsed.selectedProgEx || 'legs_1';
+          }
+        } catch (e) {
+          console.error('Fel vid läsning av localStorage:', e);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          console.error('Fel vid sparning till localStorage:', e);
+        }
+      }
+
+      // Steg om 2.5 kg för vikter >= 15 kg, steg om 1 kg för vikter < 15 kg
+      function roundWeight(w) {
+        if (isNaN(w) || w <= 0) return 0;
+        const step = w >= 15 ? 2.5 : 1;
+        return Math.round(w / step) * step;
+      }
+
+      function getWeekWeight(ex, week) {
+        return roundWeight(ex.baseWeight * WEEK_CFG[week].factor(ex.type));
+      }
+
+      function updateBaseFromWeek(ex, week, newWeight) {
+        const val = parseFloat(String(newWeight).replace(',', '.'));
+        if (isNaN(val) || val < 0) return;
+        const factor = WEEK_CFG[week].factor(ex.type);
+        ex.baseWeight = val / factor;
+        // Rensa ej avbockade vikter i drafts så alla 4 veckor visar nya målvikten direkt
+        [1, 2, 3, 4].forEach(wk => {
+          if (state.drafts[wk] && state.drafts[wk][ex.id]) {
+            const newW = getWeekWeight(ex, wk);
+            state.drafts[wk][ex.id].forEach(s => {
+              if (!s.done) s.weight = newW;
+            });
+          }
+        });
+        saveState();
+      }
+
+      function calcE1RM(weight, reps) {
+        const w = parseFloat(weight) || 0;
+        const r = parseFloat(reps) || 0;
+        if (w <= 0 || r <= 0) return 0;
+        if (r === 1) return w;
+        return w * (1 + r / 30);
+      }
+
+      function fmtNum(n) {
+        return Number.isInteger(n) ? String(n) : String(Number(n.toFixed(1))).replace('.', ',');
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/"/g, '&quot;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function getAllExercises() {
+        return [
+          ...state.exercises.Push.map(e => ({ ...e, split: 'Push' })),
+          ...state.exercises.Pull.map(e => ({ ...e, split: 'Pull' })),
+          ...state.exercises.Legs.map(e => ({ ...e, split: 'Legs' })),
+        ];
+      }
+
+      function getLastTrainedText(passName) {
+        const found = state.history.find(h => h.pass === passName);
+        if (!found) return 'Inte loggat ännu';
+        const d = new Date(found.date);
+        const now = new Date();
+        const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const startOfThat = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        const diffDays = Math.round((startOfToday - startOfThat) / 86400000);
+        if (diffDays <= 0) return 'Idag';
+        if (diffDays === 1) return '1 dag sedan';
+        return `${diffDays} dagar sedan`;
+      }
+
+      function getBestE1RMForExercise(exId, fallbackWeight, fallbackReps) {
+        // Sök senaste loggade passet med denna övning
+        for (let i = 0; i < state.history.length; i++) {
+          const exEntry = state.history[i].exercises.find(e => e.id === exId);
+          if (exEntry && exEntry.e1rm > 0) return exEntry.e1rm;
+        }
+        return calcE1RM(fallbackWeight, fallbackReps);
+      }
+
+      function ensureDraft(week, ex) {
+        if (!state.drafts[week]) state.drafts[week] = {};
+        const cfg = WEEK_CFG[week];
+        const targetSets = week === 2 ? (ex.baseSets || cfg.sets(ex.type)) : cfg.sets(ex.type);
+        const targetWeight = getWeekWeight(ex, week);
+        const targetReps = week === 2 ? (ex.baseReps || cfg.defaultReps(ex)) : cfg.defaultReps(ex.type);
+
+        if (!Array.isArray(state.drafts[week][ex.id])) {
+          state.drafts[week][ex.id] = Array.from({ length: targetSets }, () => ({
+            weight: targetWeight,
+            reps: targetReps,
+            rir: cfg.rir,
+            done: false
+          }));
+        }
+        return state.drafts[week][ex.id];
+      }
+
+      // ---------- Toast & Confirm ----------
+      let toastTimer = null;
+      function showToast(msg, isError = false) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.className = 'toast show' + (isError ? ' error' : '');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.className = 'toast'; }, 2200);
+      }
+
+      function openConfirm(title, message, onOk) {
+        const modal = document.getElementById('confirmModal');
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        modal.classList.remove('hidden');
+        const close = () => modal.classList.add('hidden');
+        document.getElementById('btnConfirmCancel').onclick = close;
+        document.getElementById('btnConfirmOk').onclick = () => {
+          close();
+          onOk();
+        };
+      }
+
+      // ---------- Render ----------
+      function renderHeader() {
+        const cfg = WEEK_CFG[state.week];
+        document.getElementById('headerDot').style.background = cfg.dot;
+        document.getElementById('cycleSubtitle').textContent = `Cykel ${state.cycle} • 4-veckors WUP`;
+
+        document.querySelectorAll('.week-btn').forEach(btn => {
+          const w = Number(btn.dataset.week);
+          btn.className = 'week-btn' + (w === state.week ? ' ' + WEEK_CFG[w].activeClass : '');
+        });
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.className = 'tab-btn' + (btn.dataset.tab === state.tab ? ' active' : '');
+        });
+      }
+
+      function renderWorkout() {
+        const split = state.tab;
+        const wk = state.week;
+        const cfg = WEEK_CFG[wk];
+        const exercises = state.exercises[split] || [];
+
+        const banner = document.getElementById('weekBanner');
+        banner.className = `banner ${cfg.banner}`;
+        document.getElementById('passTitle').textContent = `${split}-pass (${exercises.length} övningar)`;
+        document.getElementById('weekDesc').textContent = cfg.desc;
+        document.getElementById('passLastTrained').textContent = getLastTrainedText(split);
+
+        const list = document.getElementById('exerciseList');
+        list.innerHTML = '';
+
+        exercises.forEach(ex => {
+          const sets = ensureDraft(wk, ex);
+          const wkWeight = getWeekWeight(ex, wk);
+          const repsLabel = cfg.repsLabel(ex.type);
+          const e1rm = getBestE1RMForExercise(ex.id, wkWeight, sets[0] ? sets[0].reps : 8);
+
+          const card = document.createElement('div');
+          card.className = 'card';
+
+          const setRowsHtml = sets.map((s, idx) => `
+            <div class="set-row ${s.done ? 'is-done' : ''}">
+              <div class="set-num">${idx + 1}</div>
+              <input class="set-input" type="number" step="any" inputmode="decimal" value="${s.weight}" data-ex="${ex.id}" data-idx="${idx}" data-field="weight" />
+              <input class="set-input" type="number" inputmode="numeric" value="${s.reps}" data-ex="${ex.id}" data-idx="${idx}" data-field="reps" />
+              <input class="set-input" type="text" value="${escapeHtml(s.rir)}" data-ex="${ex.id}" data-idx="${idx}" data-field="rir" />
+              <button class="check-btn ${s.done ? 'done' : ''}" type="button" data-check-ex="${ex.id}" data-check-idx="${idx}" aria-label="Klar">${s.done ? '✓' : '○'}</button>
+            </div>
+          `).join('');
+
+          card.innerHTML = `
+            <div class="card-head">
+              <div>
+                <div class="ex-title-row">
+                  <h3 class="ex-title">${escapeHtml(ex.name)}</h3>
+                  <span class="badge ${ex.type === 'bas' ? 'badge-bas' : 'badge-iso'}">${ex.type === 'bas' ? 'Bas' : 'Isolation'}</span>
+                </div>
+                <div class="ex-meta">
+                  Mål: <b>${sets.length} × ${repsLabel} reps</b> • RIR <b>${cfg.rir}</b>
+                  <span class="e1rm-pill">e1RM: ${fmtNum(e1rm)} kg</span>
+                </div>
+              </div>
+              <button class="btn-icon-del" type="button" data-del-ex="${ex.id}" title="Ta bort övning">✕</button>
+            </div>
+
+            <div class="weight-row">
+              <span class="weight-row-label">Målvikt V.${wk} (uppdaterar alla V.1–4)</span>
+              <div class="weight-controls">
+                <button class="step-btn" type="button" data-step-ex="${ex.id}" data-step="-1">−</button>
+                <div class="weight-input-wrap">
+                  <input class="weight-input" type="number" step="any" inputmode="decimal" value="${wkWeight}" data-base-input="${ex.id}" />
+                  <span class="unit-kg">kg</span>
+                </div>
+                <button class="step-btn" type="button" data-step-ex="${ex.id}" data-step="1">+</button>
+              </div>
+            </div>
+
+            <div class="set-header">
+              <div>Set</div>
+              <div>Vikt</div>
+              <div>Reps</div>
+              <div>RIR</div>
+              <div>Klar</div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:6px;">
+              ${setRowsHtml}
+            </div>
+
+            <div class="week-strip">
+              <span class="${wk === 1 ? 'curr' : ''}">V.1: ${fmtNum(getWeekWeight(ex, 1))} kg</span>
+              <span class="${wk === 2 ? 'curr' : ''}">V.2: ${fmtNum(getWeekWeight(ex, 2))} kg</span>
+              <span class="${wk === 3 ? 'curr' : ''}">V.3: ${fmtNum(getWeekWeight(ex, 3))} kg</span>
+              <span class="${wk === 4 ? 'curr' : ''}">V.4: ${fmtNum(getWeekWeight(ex, 4))} kg</span>
+            </div>
+          `;
+          list.appendChild(card);
+        });
+
+        bindWorkoutEvents();
+      }
+
+      function bindWorkoutEvents() {
+        const split = state.tab;
+        const wk = state.week;
+        const exercises = state.exercises[split];
+
+        document.querySelectorAll('[data-base-input]').forEach(inp => {
+          inp.addEventListener('change', (e) => {
+            const ex = exercises.find(item => item.id === e.target.dataset.baseInput);
+            if (!ex) return;
+            updateBaseFromWeek(ex, wk, e.target.value);
+            renderWorkout();
+            showToast(`${ex.name}: alla 4 veckor uppdaterade`);
+          });
+        });
+
+        document.querySelectorAll('[data-step-ex]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ex = exercises.find(item => item.id === btn.dataset.stepEx);
+            if (!ex) return;
+            const current = getWeekWeight(ex, wk);
+            const step = current >= 15 ? 2.5 : 1;
+            const next = Math.max(0, current + Number(btn.dataset.step) * step);
+            updateBaseFromWeek(ex, wk, next);
+            renderWorkout();
+          });
+        });
+
+        document.querySelectorAll('.set-input').forEach(inp => {
+          inp.addEventListener('input', (e) => {
+            const { ex, idx, field } = e.target.dataset;
+            const arr = state.drafts[wk][ex];
+            if (arr && arr[Number(idx)]) {
+              arr[Number(idx)][field] = field === 'rir' ? e.target.value : (parseFloat(e.target.value) || 0);
+              saveState();
+            }
+          });
+        });
+
+        document.querySelectorAll('[data-check-ex]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const exId = btn.dataset.checkEx;
+            const idx = Number(btn.dataset.checkIdx);
+            const arr = state.drafts[wk][exId];
+            if (arr && arr[idx]) {
+              arr[idx].done = !arr[idx].done;
+              saveState();
+              renderWorkout();
+            }
+          });
+        });
+
+        document.querySelectorAll('[data-del-ex]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.delEx;
+            const ex = exercises.find(item => item.id === id);
+            if (!ex) return;
+            openConfirm('Ta bort övning', `Vill du ta bort "${ex.name}" från ${split}-passet?`, () => {
+              state.exercises[split] = state.exercises[split].filter(item => item.id !== id);
+              saveState();
+              renderWorkout();
+              showToast('Övning borttagen');
+            });
+          });
+        });
+      }
+
+      // ---------- Stats & History ----------
+      function getISOWeekKey(date) {
+        const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+        const dayNum = d.getUTCDay() || 7;
+        d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+        const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+        const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+        return `${d.getUTCFullYear()}-W${weekNo}`;
+      }
+
+      function renderStats() {
+        const now = new Date();
+        const currWeekKey = getISOWeekKey(now);
+        const currMonth = now.getMonth();
+        const currYear = now.getFullYear();
+
+        let thisWeek = 0, thisMonth = 0, thisYear = 0;
+        let earliest = null;
+
+        state.history.forEach(h => {
+          const d = new Date(h.date);
+          if (!earliest || d < earliest) earliest = d;
+          if (getISOWeekKey(d) === currWeekKey) thisWeek++;
+          if (d.getMonth() === currMonth && d.getFullYear() === currYear) thisMonth++;
+          if (d.getFullYear() === currYear) thisYear++;
+        });
+
+        let avgWeek = 0;
+        if (state.history.length > 0 && earliest) {
+          const weeksSpan = Math.max(1, (now - earliest) / (7 * 86400000));
+          avgWeek = state.history.length / weeksSpan;
+        }
+
+        document.getElementById('statWeek').textContent = thisWeek;
+        document.getElementById('statMonth').textContent = thisMonth;
+        document.getElementById('statYear').textContent = thisYear;
+        document.getElementById('statAvgWeek').textContent = avgWeek.toFixed(1).replace('.', ',');
+
+        document.getElementById('lastPush').textContent = getLastTrainedText('Push');
+        document.getElementById('lastPull').textContent = getLastTrainedText('Pull');
+        document.getElementById('lastLegs').textContent = getLastTrainedText('Legs');
+
+        // Progression dropdown
+        const allEx = getAllExercises();
+        const sel = document.getElementById('progExerciseSelect');
+        if (!allEx.some(e => e.id === state.selectedProgEx) && allEx.length > 0) {
+          state.selectedProgEx = allEx[0].id;
+        }
+        sel.innerHTML = allEx.map(e => `<option value="${e.id}" ${e.id === state.selectedProgEx ? 'selected' : ''}>${escapeHtml(e.name)} (${e.split})</option>`).join('');
+        renderProgressionTable();
+
+        // History list
+        document.getElementById('historyCount').textContent = `${state.history.length} pass`;
+        const hList = document.getElementById('historyList');
+        if (state.history.length === 0) {
+          hList.innerHTML = '<div class="empty-box">Inga sparade pass ännu. Avsluta ett pass i Push, Pull eller Legs så visas det här.</div>';
+          return;
+        }
+
+        hList.innerHTML = state.history.map(h => {
+          const d = new Date(h.date);
+          const dateStr = d.toLocaleDateString('sv-SE', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+          return `
+            <div class="history-item">
+              <div>
+                <div style="font-weight:800; font-size:0.88rem;">${h.pass} <span style="color:var(--muted); font-weight:600; font-size:0.74rem;">• V.${h.week} • Cykel ${h.cycle}</span></div>
+                <div style="font-size:0.74rem; color:var(--muted); margin-top:2px;">${dateStr} • <b style="color:var(--accent);">${Math.round(h.totalVolume).toLocaleString('sv-SE')} kg</b> volym</div>
+              </div>
+              <button class="btn-danger" type="button" data-del-hist="${h.id}">Ta bort</button>
+            </div>
+          `;
+        }).join('');
+
+        document.querySelectorAll('[data-del-hist]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.delHist;
+            openConfirm('Ta bort pass', 'Vill du ta bort det här passet ur historiken?', () => {
+              state.history = state.history.filter(item => item.id !== id);
+              saveState();
+              renderStats();
+              showToast('Pass borttaget');
+            });
+          });
+        });
+      }
+
+      function renderProgressionTable() {
+        const exId = state.selectedProgEx;
+        const container = document.getElementById('progTableContainer');
+        // Samla loggar i kronologisk ordning (äldst först för diff)
+        const rows = [];
+        const chrono = [...state.history].reverse();
+        chrono.forEach(h => {
+          const found = h.exercises.find(e => e.id === exId);
+          if (found) {
+            rows.push({
+              date: new Date(h.date).toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' }),
+              week: h.week,
+              bestSet: `${fmtNum(found.bestSet.weight)} kg × ${found.bestSet.reps}`,
+              volume: Math.round(found.volume),
+              e1rm: found.e1rm
+            });
+          }
+        });
+
+        if (rows.length === 0) {
+          container.innerHTML = '<div class="empty-box" style="margin-top:6px;">Inga loggade pass för vald övning ännu.</div>';
+          return;
+        }
+
+        const firstE1rm = rows[0].e1rm;
+        const bodyHtml = rows.slice().reverse().map(r => {
+          const diff = r.e1rm - firstE1rm;
+          const diffStr = diff > 0.05 ? `<span class="pos">+${fmtNum(diff)} kg</span>` : diff < -0.05 ? `<span class="neg">${fmtNum(diff)} kg</span>` : '±0 kg';
+          return `
+            <tr>
+              <td>${r.date}</td>
+              <td>V.${r.week}</td>
+              <td>${r.bestSet}</td>
+              <td>${r.volume.toLocaleString('sv-SE')} kg</td>
+              <td><b>${fmtNum(r.e1rm)} kg</b></td>
+              <td>${diffStr}</td>
+            </tr>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>Datum</th>
+                <th>Vecka</th>
+                <th>Bästa set</th>
+                <th>Volym</th>
+                <th>e1RM</th>
+                <th>Utv.</th>
+              </tr>
+            </thead>
+            <tbody>${bodyHtml}</tbody>
+          </table>
+        `;
+      }
+
+      function renderAll() {
+        renderHeader();
+        const wView = document.getElementById('workoutView');
+        const sView = document.getElementById('statsView');
+        if (state.tab === 'Statistik') {
+          wView.classList.add('hidden');
+          sView.classList.remove('hidden');
+          renderStats();
+        } else {
+          sView.classList.add('hidden');
+          wView.classList.remove('hidden');
+          renderWorkout();
+        }
+      }
+
+      // ---------- Save Workout ----------
+      function saveWorkout() {
+        const split = state.tab;
+        const wk = state.week;
+        const exercises = state.exercises[split] || [];
+        const loggedExercises = [];
+        let totalVolume = 0;
+
+        exercises.forEach(ex => {
+          const sets = (state.drafts[wk] && state.drafts[wk][ex.id]) || [];
+          const doneSets = sets.filter(s => s.done);
+          if (doneSets.length === 0) return;
+
+          let exVol = 0;
+          let bestE1 = 0;
+          let bestSet = { weight: 0, reps: 0 };
+
+          doneSets.forEach(s => {
+            const w = parseFloat(s.weight) || 0;
+            const r = parseFloat(s.reps) || 0;
+            exVol += w * r;
+            const e1 = calcE1RM(w, r);
+            if (e1 >= bestE1) {
+              bestE1 = e1;
+              bestSet = { weight: w, reps: r };
+            }
+          });
+
+          totalVolume += exVol;
+          loggedExercises.push({
+            id: ex.id,
+            name: ex.name,
+            sets: doneSets.map(s => ({ weight: s.weight, reps: s.reps, rir: s.rir })),
+            bestSet,
+            volume: exVol,
+            e1rm: bestE1
+          });
+        });
+
+        if (loggedExercises.length === 0) {
+          showToast('Bocka av minst ett set innan du sparar.', true);
+          return;
+        }
+
+        state.history.unshift({
+          id: 'h_' + Date.now(),
+          date: new Date().toISOString(),
+          pass: split,
+          week: wk,
+          cycle: state.cycle,
+          totalVolume,
+          exercises: loggedExercises
+        });
+
+        // Rensa draft för sparat pass så nästa pass är fräscht
+        if (state.drafts[wk]) {
+          exercises.forEach(ex => { delete state.drafts[wk][ex.id]; });
+        }
+
+        saveState();
+        renderAll();
+        showToast(`${split}-pass sparat! (${Math.round(totalVolume).toLocaleString('sv-SE')} kg)`);
+      }
+
+      // ---------- Timer ----------
+      function fmtTime(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      function playBeep() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, ctx.currentTime);
+          gain.gain.setValueAtTime(0.18, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.55);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.55);
+        } catch (e) {}
+      }
+
+      function updateTimerUI() {
+        document.getElementById('timerDisplay').textContent = fmtTime(timerRemaining);
+        document.getElementById('btnTimerToggle').textContent = timerRunning ? 'Pausa' : 'Start';
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.sec) === timerDuration);
+        });
+      }
+
+      function stopTimer() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerRunning = false;
+        updateTimerUI();
+      }
+
+      function toggleTimer() {
+        document.getElementById('timerInner').classList.remove('finished');
+        if (timerRunning) { stopTimer(); return; }
+        if (timerRemaining <= 0) timerRemaining = timerDuration;
+        timerRunning = true;
+        updateTimerUI();
+        timerInterval = setInterval(() => {
+          timerRemaining--;
+          if (timerRemaining <= 0) {
+            timerRemaining = 0;
+            stopTimer();
+            document.getElementById('timerInner').classList.add('finished');
+            playBeep();
+            showToast('Vilan är klar! Kör nästa set.');
+          } else {
+            updateTimerUI();
+          }
+        }, 1000);
+      }
+
+      function resetTimer(newSec) {
+        stopTimer();
+        document.getElementById('timerInner').classList.remove('finished');
+        if (typeof newSec === 'number') timerDuration = newSec;
+        timerRemaining = timerDuration;
+        updateTimerUI();
+      }
+
+      // ---------- Events ----------
+      function init() {
+        loadState();
+
+        // Veckoväljare
+        document.querySelectorAll('.week-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.week = Number(btn.dataset.week);
+            saveState();
+            renderAll();
+          });
+        });
+
+        // Flikar
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.tab = btn.dataset.tab;
+            saveState();
+            renderAll();
+          });
+        });
+
+        // Spara pass
+        document.getElementById('btnSaveWorkout').addEventListener('click', saveWorkout);
+
+        // Progression select
+        document.getElementById('progExerciseSelect').addEventListener('change', (e) => {
+          state.selectedProgEx = e.target.value;
+          saveState();
+          renderProgressionTable();
+        });
+
+        // Add exercise modal
+        const addModal = document.getElementById('addModal');
+        document.getElementById('btnOpenAddExercise').addEventListener('click', () => {
+          document.getElementById('newSplit').value = state.tab === 'Statistik' ? 'Push' : state.tab;
+          document.getElementById('addExerciseForm').reset();
+          document.getElementById('newSplit').value = state.tab === 'Statistik' ? 'Push' : state.tab;
+          addModal.classList.remove('hidden');
+        });
+        document.getElementById('btnCancelAdd').addEventListener('click', () => addModal.classList.add('hidden'));
+        document.getElementById('addExerciseForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = document.getElementById('newName').value.trim();
+          const split = document.getElementById('newSplit').value;
+          const type = document.getElementById('newType').value;
+          const baseWeight = parseFloat(document.getElementById('newWeight').value) || 0;
+          const baseReps = parseInt(document.getElementById('newReps').value, 10) || 10;
+          const baseSets = parseInt(document.getElementById('newSets').value, 10) || 3;
+          if (!name) return;
+
+          state.exercises[split].push({
+            id: 'custom_' + Date.now(),
+            name,
+            type,
+            baseWeight,
+            baseReps,
+            baseSets
+          });
+          saveState();
+          addModal.classList.add('hidden');
+          if (state.tab !== split) state.tab = split;
+          renderAll();
+          showToast(`"${name}" tillagd i ${split}`);
+        });
+
+        // Next cycle modal
+        const cycleModal = document.getElementById('cycleModal');
+        document.getElementById('btnNextCycle').addEventListener('click', () => cycleModal.classList.remove('hidden'));
+        document.getElementById('btnCancelCycle').addEventListener('click', () => cycleModal.classList.add('hidden'));
+        document.getElementById('btnConfirmCycle').addEventListener('click', () => {
+          const mode = document.getElementById('cycleIncSelect').value;
+          ['Push', 'Pull', 'Legs'].forEach(sp => {
+            state.exercises[sp].forEach(ex => {
+              let next = ex.baseWeight;
+              if (mode === 'pct2.5') next = ex.baseWeight * 1.025;
+              if (mode === 'kg1') next = ex.baseWeight + 1;
+              if (mode === 'kg2') next = ex.baseWeight + 2;
+              if (mode === 'kg2.5') next = ex.baseWeight + 2.5;
+              ex.baseWeight = roundWeight(next);
+            });
+          });
+          state.cycle += 1;
+          state.week = 1;
+          state.drafts = {};
+          saveState();
+          cycleModal.classList.add('hidden');
+          renderAll();
+          showToast(`Cykel ${state.cycle} startad (V.1)!`);
+        });
+
+        // Export JSON
+        document.getElementById('btnExportJson').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `ppl-periodisering-backup-${new Date().toISOString().slice(0, 10)}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Backup exporterad!');
+        });
+
+        // Import JSON
+        document.getElementById('inputImportJson').addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              if (parsed.exercises && Array.isArray(parsed.history)) {
+                state = { ...state, ...parsed };
+                saveState();
+                renderAll();
+                showToast('Backup importerad!');
+              } else {
+                showToast('Ogiltig backup-fil.', true);
+              }
+            } catch (err) {
+              showToast('Kunde inte läsa JSON-filen.', true);
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        // Timer events
+        document.getElementById('btnTimerToggle').addEventListener('click', toggleTimer);
+        document.getElementById('btnTimerReset').addEventListener('click', () => resetTimer());
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+          btn.addEventListener('click', () => resetTimer(Number(btn.dataset.sec)));
+        });
+
+        updateTimerUI();
+        renderAll();
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
