@@ -1,0 +1,45 @@
+name: Bygg Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Hämta kod
+        uses: actions/checkout@v4
+
+      - name: Sätt upp Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Sätt upp Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Skapa Capacitor- och Android-projekt
+        run: |
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init Styrkeapp se.rickard.styrkeapp --web-dir www
+          npx cap add android
+          npx cap sync android
+
+      - name: Bygg debug-APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Ladda upp APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: styrkeapp-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
